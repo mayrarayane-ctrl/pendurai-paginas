@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cadastro de cliente</title>
+<style>
+  :root{--azul:#3D6BF0;--azul2:#2447C9;--tinta:#16224A;--muda:#5C6890;--fundo:#EEF3FF;--zap:#25D366;--zap2:#1DA851}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--tinta);background:var(--fundo);min-height:100vh}
+  header{background:var(--azul);color:#fff;padding:28px 22px 56px;border-radius:0 0 28px 28px;
+    background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(255,255,255,.22) 27px 28px);position:relative}
+  header:before{content:"";position:absolute;left:30px;top:0;bottom:0;width:2px;background:rgba(255,150,170,.7)}
+  header small{display:block;opacity:.85;margin-left:22px}
+  header h1{margin:2px 0 0 22px;font-size:28px;line-height:1.15;word-break:break-word}
+  main{max-width:460px;margin:-34px auto 0;padding:0 16px 40px}
+  .card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 14px 30px -18px rgba(36,71,201,.5)}
+  label{display:block;font-weight:700;font-size:14px;color:var(--muda);margin:14px 0 6px}
+  label:first-child{margin-top:0}
+  input[type=text],input[type=tel]{width:100%;font:inherit;padding:13px 14px;border:2px solid #D5DFF5;border-radius:16px;color:var(--tinta);background:#fff}
+  input:focus{outline:3px solid #9DB5FF;border-color:var(--azul)}
+  .chk{display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:600}
+  .chk input{width:22px;height:22px;accent-color:var(--azul)}
+  button{margin-top:20px;width:100%;border:0;border-radius:18px;padding:15px;font:inherit;font-weight:800;font-size:17px;color:#fff;background:var(--zap);box-shadow:0 5px 0 var(--zap2);display:flex;gap:10px;align-items:center;justify-content:center;cursor:pointer}
+  button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--zap2)}
+  button svg{width:22px;height:22px;fill:#fff}
+  .nota{color:var(--muda);font-size:13px;text-align:center;margin:14px 6px 0}
+  .erro{color:#B23146;font-weight:700;font-size:14px;margin-top:10px;min-height:1em}
+  .vazio{padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<header><small>Cadastro na</small><h1 id="loja">loja</h1></header>
+<main>
+  <form class="card" id="f" novalidate>
+    <label for="nome">Seu nome</label>
+    <input id="nome" type="text" autocomplete="name" maxlength="60">
+    <label for="apelido">Como a loja te chama (opcional)</label>
+    <input id="apelido" type="text" maxlength="40">
+    <label for="zap">Seu WhatsApp com DDD</label>
+    <input id="zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(84) 98888-1234" maxlength="20">
+    <label class="chk"><input id="promo" type="checkbox"> Quero receber promoções da loja</label>
+    <div class="erro" id="erro" role="alert"></div>
+    <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.12c-.25.69-1.43 1.32-1.97 1.37-.5.05-1.13.07-1.82-.11-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.8-4.17-4.94-4.36-.15-.2-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1-2.41.26-.29.57-.36.76-.36l.55.01c.18 0 .42-.07.65.5.25.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.75.83 2.05.98.3.15.5.22.57.35.07.12.07.72-.18 1.4z"/></svg>Enviar pelo WhatsApp</button>
+  </form>
+  <p class="nota" id="nota">Seus dados vão só para a loja, pelo WhatsApp. Esta página não guarda nada.</p>
+</main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var w=(q.get('w')||'').replace(/\D/g,'');
+  var loja=(q.get('n')||'').trim().slice(0,40);
+  document.getElementById('loja').textContent=loja||'sua loja';
+  document.title='Cadastro'+(loja?' na '+loja:'');
+  var f=document.getElementById('f'),erro=document.getElementById('erro');
+  if(!/^55\d{10,11}$/.test(w)){
+    f.innerHTML='<div class="vazio"><b>Este QR está incompleto.</b><br>Peça para a loja gerar o QR de novo.</div>';
+    document.getElementById('nota').hidden=true;return;
+  }
+  function digits(t){var d=t.replace(/\D/g,'');if(d.indexOf('55')===0&&(d.length===12||d.length===13))d=d.slice(2);return(d.length===10||d.length===11)?d:null}
+  function fmt(d){return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6)}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var nome=document.getElementById('nome').value.replace(/\s+/g,' ').trim();
+    var ap=document.getElementById('apelido').value.replace(/\s+/g,' ').trim();
+    var d=digits(document.getElementById('zap').value);
+    if(nome.length<2){erro.textContent='Escreva seu nome.';return}
+    if(!d){erro.textContent='Confira o WhatsApp com DDD. Ex.: (84) 98888-1234';return}
+    erro.textContent='';
+    var linhas=['Oi! Quero me cadastrar'+(loja?' na '+loja:'')+'.','Nome: '+nome];
+    if(ap)linhas.push('Apelido: '+ap);
+    linhas.push('WhatsApp: '+fmt(d),'Promoções: '+(document.getElementById('promo').checked?'sim':'não'));
+    location.href='https://wa.me/'+w+'?text='+encodeURIComponent(linhas.join('\n'));
+  });
+})();
+</script>
+</body>
+</html>
