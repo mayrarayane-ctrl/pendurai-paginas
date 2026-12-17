@@ -71,6 +71,10 @@
     var linhas=['Oi! Quero me cadastrar'+(loja?' na '+loja:'')+'.','Nome: '+nome];
     if(ap)linhas.push('Apelido: '+ap);
     linhas.push('WhatsApp: '+fmt(d),'Promoções: '+(document.getElementById('promo').checked?'sim':'não'));
+    var promo=document.getElementById('promo').checked;
+    var base=location.href.split('?')[0].replace(/[^\/]*$/,'');
+    var link=base+'abrir.html?n='+encodeURIComponent(nome)+(ap?'&a='+encodeURIComponent(ap):'')+'&w='+d+'&p='+(promo?1:0);
+    linhas.push('','Toque para cadastrar no Pendurai:',link);
     location.href='https://wa.me/'+w+'?text='+encodeURIComponent(linhas.join('\n'));
   });
 })();

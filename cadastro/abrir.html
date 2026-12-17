@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Abrir no Pendurai</title>
+<style>
+  :root{--azul:#3D6BF0;--azul2:#2447C9;--tinta:#16224A;--muda:#5C6890;--fundo:#EEF3FF;--zap:#25D366;--zap2:#1DA851}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--tinta);background:var(--fundo);min-height:100vh}
+  header{background:var(--azul);color:#fff;padding:28px 22px 56px;border-radius:0 0 28px 28px;
+    background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(255,255,255,.22) 27px 28px);position:relative}
+  header:before{content:"";position:absolute;left:30px;top:0;bottom:0;width:2px;background:rgba(255,150,170,.7)}
+  header small{display:block;opacity:.85;margin-left:22px}
+  header h1{margin:2px 0 0 22px;font-size:28px;line-height:1.15;word-break:break-word}
+  main{max-width:460px;margin:-34px auto 0;padding:0 16px 40px;position:relative;z-index:1}
+  .card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 14px 30px -18px rgba(36,71,201,.5)}
+  label{display:block;font-weight:700;font-size:14px;color:var(--muda);margin:14px 0 6px}
+  label:first-child{margin-top:0}
+  input[type=text],input[type=tel]{width:100%;font:inherit;padding:13px 14px;border:2px solid #D5DFF5;border-radius:16px;color:var(--tinta);background:#fff}
+  input:focus{outline:3px solid #9DB5FF;border-color:var(--azul)}
+  .chk{display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:600}
+  .chk input{width:22px;height:22px;accent-color:var(--azul)}
+  button{margin-top:20px;width:100%;border:0;border-radius:18px;padding:15px;font:inherit;font-weight:800;font-size:17px;color:#fff;background:var(--zap);box-shadow:0 5px 0 var(--zap2);display:flex;gap:10px;align-items:center;justify-content:center;cursor:pointer}
+  button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--zap2)}
+  button svg{width:22px;height:22px;fill:#fff}
+  .nota{color:var(--muda);font-size:13px;text-align:center;margin:14px 6px 0}
+  .erro{color:#B23146;font-weight:700;font-size:14px;margin-top:10px;min-height:1em}
+  .vazio{padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<header><small>Pendurai</small><h1>Nova cliente</h1></header>
+<main>
+  <div class="card" id="c">
+    <p id="quem" style="margin:0 0 6px;font-weight:700"></p>
+    <p id="fone" style="margin:0;color:var(--muda)"></p>
+    <a id="abrir" href="#" style="text-decoration:none"><button type="button" style="background:var(--azul);box-shadow:0 5px 0 var(--azul2)">Abrir no Pendurai</button></a>
+    <p class="nota" id="nota">Se o app não abrir, copie a mensagem da cliente e use <b>Colar cadastro</b> no Pendurai.</p>
+  </div>
+  <p class="nota">Esta página não guarda nada. Os dados vão direto para o seu celular.</p>
+</main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var n=(q.get('n')||'').replace(/\s+/g,' ').trim().slice(0,60);
+  var a=(q.get('a')||'').replace(/\s+/g,' ').trim().slice(0,40);
+  var w=(q.get('w')||'').replace(/\D/g,'');
+  var p=q.get('p')==='1'?'1':'0';
+  if(n.length<2||!/^\d{10,11}$/.test(w)){document.getElementById('c').innerHTML='<div class="vazio"><b>Este link está incompleto.</b><br>Use Colar cadastro no Pendurai.</div>';return}
+  document.getElementById('quem').textContent=n+(a?' ('+a+')':'');
+  document.getElementById("fone").textContent="WhatsApp: ("+w.slice(0,2)+") "+w.slice(2,w.length-4)+"-"+w.slice(-4);
+  var qs='n='+encodeURIComponent(n)+(a?'&a='+encodeURIComponent(a):'')+'&w='+w+'&p='+p;
+  var android=/android/i.test(navigator.userAgent);
+  var url=android?'intent://cadastro?'+qs+'#Intent;scheme=pendurai;end':'pendurai://cadastro?'+qs;
+  document.getElementById('abrir').href=url;
+  setTimeout(function(){location.href=url},300);
+})();
+</script>
+</body>
+</html>
